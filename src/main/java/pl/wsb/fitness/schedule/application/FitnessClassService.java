@@ -8,6 +8,7 @@ import pl.wsb.fitness.schedule.entity.Room;
 import pl.wsb.fitness.schedule.repository.FitnessClassRepository;
 import pl.wsb.fitness.schedule.repository.RoomRepository;
 import pl.wsb.fitness.schedule.web.FitnessClassResponse;
+import pl.wsb.fitness.schedule.web.TrainerLoadResponse;
 import pl.wsb.fitness.trainer.entity.Trainer;
 import pl.wsb.fitness.trainer.repository.TrainerRepository;
 
@@ -64,5 +65,10 @@ public class FitnessClassService {
                 request.getName(), request.getCategory(), request.getStartsAt(),
                 request.getDurationMinutes(), request.getCapacity(), room, trainer));
         return FitnessClassResponse.from(saved);
+    }
+
+    // raport P3: liczba zajęć i łączna liczba minut każdego trenera, od największej liczby minut
+    public List<TrainerLoadResponse> trainerLoad() {
+        return classes.trainerLoad().stream().map(TrainerLoadResponse::from).toList();
     }
 }
