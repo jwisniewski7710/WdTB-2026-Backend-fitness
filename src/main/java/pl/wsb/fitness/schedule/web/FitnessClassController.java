@@ -18,5 +18,17 @@ public class FitnessClassController {
 
     // --- odczyt (GET): lista i jeden element ---
 
+    // GET /api/classes: lista wszystkich zajęć
+    @GetMapping
+    public List<FitnessClassResponse> all() {
+        return service.all();
+    }
+
+    // GET /api/classes/2: jedne zajęcia; {id} z adresu trafia do parametru id
+    @GetMapping("/{id}")
+    public FitnessClassResponse byId(@PathVariable Long id) {
+        return service.byId(id);
+    }
+
     // --- dodawanie (POST) i raport obciążenia trenerów (P3) ---
 }
