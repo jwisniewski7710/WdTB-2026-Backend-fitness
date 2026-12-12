@@ -47,4 +47,10 @@ public class FitnessClassController {
                 .path("/{id}").buildAndExpand(saved.getId()).toUri();
         return ResponseEntity.created(location).body(saved);
     }
+
+    // GET /api/classes/trainer-load: raport P3 (obciążenie trenerów)
+    @GetMapping("/trainer-load")
+    public List<TrainerLoadResponse> trainerLoad() {
+        return service.trainerLoad();
+    }
 }
