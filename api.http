@@ -1,0 +1,27 @@
+### 1. poprawne dodanie → 201 i nagłówek Location
+POST http://localhost:8080/api/classes
+Content-Type: application/json
+
+{ "name": "Joga poranna", "category": "YOGA", "startsAt": "2027-01-15T08:00:00",
+  "durationMinutes": 60, "capacity": 5, "roomId": 1, "trainerId": 1 }
+
+### 2. złe dane (pusta nazwa, data w przeszłości) → 400
+POST http://localhost:8080/api/classes
+Content-Type: application/json
+
+{ "name": "", "category": "YOGA", "startsAt": "2020-01-01T08:00:00",
+  "durationMinutes": 60, "capacity": 5, "roomId": 1, "trainerId": 1 }
+
+### 3. limit większy niż sala (Sala A mieści 20) → 409
+POST http://localhost:8080/api/classes
+Content-Type: application/json
+
+{ "name": "Za dużo osób", "category": "ZUMBA", "startsAt": "2027-01-15T10:00:00",
+  "durationMinutes": 45, "capacity": 999, "roomId": 1, "trainerId": 1 }
+
+### 4. nieistniejąca sala → 404
+POST http://localhost:8080/api/classes
+Content-Type: application/json
+
+{ "name": "Pilates", "category": "PILATES", "startsAt": "2027-01-15T12:00:00",
+  "durationMinutes": 50, "capacity": 5, "roomId": 99, "trainerId": 1 }

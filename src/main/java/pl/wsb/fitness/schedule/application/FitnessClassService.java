@@ -2,9 +2,14 @@ package pl.wsb.fitness.schedule.application;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import pl.wsb.fitness.schedule.dto.NewFitnessClassRequestDTO;
 import pl.wsb.fitness.schedule.entity.FitnessClass;
+import pl.wsb.fitness.schedule.entity.Room;
 import pl.wsb.fitness.schedule.repository.FitnessClassRepository;
+import pl.wsb.fitness.schedule.repository.RoomRepository;
 import pl.wsb.fitness.schedule.web.FitnessClassResponse;
+import pl.wsb.fitness.trainer.entity.Trainer;
+import pl.wsb.fitness.trainer.repository.TrainerRepository;
 
 import java.util.List;
 
@@ -14,9 +19,14 @@ import java.util.List;
 public class FitnessClassService {
 
     private final FitnessClassRepository classes;
+    private final RoomRepository rooms;          // [POST]
+    private final TrainerRepository trainers;    // [POST]
 
-    public FitnessClassService(FitnessClassRepository classes) {
+    public FitnessClassService(FitnessClassRepository classes, RoomRepository rooms,
+                               TrainerRepository trainers) {
         this.classes = classes;
+        this.rooms = rooms;                      // [POST]
+        this.trainers = trainers;                // [POST]
     }
 
     // --- odczyt (GET): lista i jeden element ---
@@ -36,4 +46,23 @@ public class FitnessClassService {
     }
 
     // --- dodawanie (POST) i raport obciążenia trenerów (P3) ---
+
+    // [POST] nowe zajęcia: sprawdza salę, trenera i limit miejsc, zapisuje i oddaje DTO
+    @Transactional                               // zapis, więc bez readOnly
+    public FitnessClassResponse create(NewFitnessClassRequestDTO request) {
+        Room room = rooms.findById(request.getRoomId())
+                .orElseThrow(() -> new NotFoundException("sali", request.getRoomId()));
+        Trainer trainer = trainers.findById(request.getTrainerId())
+                .orElseThrow(() -> new NotFoundException("trenera", request.getTrainerId()));
+
+        // reguła biznesowa: na zajęcia nie wpuścimy więcej osób, niż mieści sala
+        if (request.getCapacity() > room.getMaxPeople()) {
+            throw new RoomTooSmallException(room.getName(), room.getMaxPeople(), request.getCapacity());
+        }
+
+        FitnessClass saved = classes.save(new FitnessClass(
+                request.getName(), request.getCategory(), request.getStartsAt(),
+                request.getDurationMinutes(), request.getCapacity(), room, trainer));
+        return FitnessClassResponse.from(saved);
+    }
 }
